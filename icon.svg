@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14294a"/>
+      <stop offset="0.55" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#2a1140"/>
+    </linearGradient>
+    <linearGradient id="snake" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38f0c8"/>
+      <stop offset="1" stop-color="#5b9cff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38f0c8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#38f0c8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="190" fill="url(#glow)"/>
+
+  <!-- дорожка-сетка -->
+  <g stroke="#5b9cff" stroke-opacity="0.14" stroke-width="2">
+    <path d="M128 128H384M128 192H384M128 256H384M128 320H384M128 384H384"/>
+    <path d="M128 128V384M192 128V384M256 128V384M320 128V384M384 128V384"/>
+  </g>
+
+  <!-- змейка из блоков -->
+  <g fill="url(#snake)" filter="url(#soft)" opacity="0.75">
+    <rect x="140" y="300" width="58" height="58" rx="16"/>
+    <rect x="196" y="300" width="58" height="58" rx="16"/>
+    <rect x="252" y="300" width="58" height="58" rx="16"/>
+    <rect x="252" y="244" width="58" height="58" rx="16"/>
+    <rect x="308" y="244" width="58" height="58" rx="16"/>
+  </g>
+  <g fill="url(#snake)">
+    <rect x="140" y="300" width="58" height="58" rx="16"/>
+    <rect x="196" y="300" width="58" height="58" rx="16"/>
+    <rect x="252" y="300" width="58" height="58" rx="16"/>
+    <rect x="252" y="244" width="58" height="58" rx="16"/>
+    <rect x="308" y="244" width="58" height="58" rx="16"/>
+  </g>
+  <!-- голова светлее + глаза -->
+  <rect x="308" y="244" width="58" height="58" rx="16" fill="#a9ffea"/>
+  <circle cx="326" cy="262" r="5.5" fill="#052b23"/>
+  <circle cx="348" cy="262" r="5.5" fill="#052b23"/>
+
+  <!-- еда -->
+  <circle cx="169" cy="200" r="26" fill="#ff4d7d"/>
+  <circle cx="161" cy="192" r="8" fill="#ffd0dd" opacity="0.9"/>
+</svg>

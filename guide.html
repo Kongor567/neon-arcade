@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Как играть · Neon Arcade</title>
+<style>
+  :root{
+    --bg:#080b14;--accent:#38f0c8;--accent2:#5b9cff;--gold:#edc22e;--pink:#ff4d7d;
+    --hot:#ff3d81;--amber:#ffc23d;--warm:#ff8a5c;--cream:#ffe9c7;
+    --text:#e8f1ff;--dim:#6d7d99;--card:#0e1424;--line:rgba(91,156,255,.18);
+    --mono:"Cascadia Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:clamp(16px,4vw,40px) 16px 60px;
+    background:
+      radial-gradient(900px 620px at 6% -8%, #3a1a24 0%, transparent 58%),
+      radial-gradient(880px 600px at 98% 4%, #33113f 0%, transparent 55%),
+      radial-gradient(900px 700px at 50% 106%, #3a2a12 0%, transparent 62%),
+      var(--bg);
+    color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    line-height:1.65;
+  }
+  .wrap{max-width:1040px;margin:0 auto}
+
+  header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .brand{
+    display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--cream);
+    font:800 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  }
+  .brand img{width:26px;height:26px;border-radius:7px}
+  .topnav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+  .topnav a{
+    font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;
+    color:#d8c4b4;padding:7px 11px;border-radius:8px;border:1px solid transparent;transition:.15s;
+  }
+  .topnav a:hover{color:#fff3e2;background:rgba(255,194,61,.12);border-color:rgba(255,194,61,.32)}
+  .topnav a.on{color:#1b0a12;background:linear-gradient(135deg,var(--amber),var(--warm));border-color:transparent}
+  h1{
+    margin:0 0 10px;font-size:clamp(22px,5vw,34px);letter-spacing:.1em;text-transform:uppercase;
+    background:linear-gradient(90deg,var(--accent),var(--amber) 52%,var(--hot));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lead{color:#c3ae9c;font-size:14.5px;max-width:720px;margin:0 0 18px}
+
+  nav.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+  nav.chips a{
+    font-size:12px;letter-spacing:.06em;text-decoration:none;color:#f3ddc4;
+    background:rgba(255,194,61,.1);border:1px solid rgba(255,194,61,.26);border-radius:999px;padding:7px 13px;transition:.15s;
+  }
+  nav.chips a:hover{background:rgba(255,61,129,.18);border-color:rgba(255,61,129,.5);color:#ffeaf2}
+
+  /* окно «видеоинструкции» — та же анимация, что на главной */
+  .demo{
+    position:relative;margin:0 0 18px;border-radius:16px;overflow:hidden;
+    border:1px solid rgba(255,194,61,.24);background:#05040a;
+    box-shadow:0 24px 54px -34px #000, inset 0 0 46px rgba(255,61,129,.1);
+  }
+  .demo canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#04030a}
+  .demo .crt{
+    position:absolute;inset:0;pointer-events:none;border-radius:15px;
+    background:
+      radial-gradient(120% 100% at 50% 50%,transparent 62%,rgba(0,0,0,.42) 100%),
+      repeating-linear-gradient(180deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px);
+  }
+  .demo .tag{
+    position:absolute;left:12px;bottom:12px;font:700 9px/1 var(--mono);letter-spacing:.16em;
+    text-transform:uppercase;color:#ffd7a1;background:rgba(5,4,10,.78);
+    border:1px solid rgba(255,194,61,.32);padding:6px 9px;border-radius:5px;pointer-events:none;
+  }
+  @media (max-width:560px){ .demo .tag{font-size:8px;padding:5px 7px} }
+
+  section.game{
+    background:linear-gradient(180deg,rgba(40,27,40,.78),rgba(14,11,20,.92));
+    border:1px solid rgba(255,194,61,.16);border-radius:20px;padding:clamp(14px,3vw,26px);
+    margin-bottom:22px;scroll-margin-top:16px;
+    box-shadow:0 24px 60px -34px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,214,168,.06);
+  }
+  section.game h2{
+    margin:0 0 4px;font-size:clamp(18px,3.4vw,24px);letter-spacing:.04em;
+    display:flex;align-items:center;gap:10px;
+  }
+  section.game h2 .num{
+    font-size:11px;font-weight:700;letter-spacing:.1em;color:#1b0a12;
+    background:linear-gradient(135deg,var(--amber),var(--hot));
+    border-radius:8px;padding:4px 8px;
+  }
+  .rule{margin:0 0 16px;color:#e8d6c6;font-size:14.5px;max-width:640px}
+  .rule b{color:var(--amber)}
+
+  .duo{display:grid;grid-template-columns:minmax(200px,320px) 1fr;gap:clamp(14px,3vw,28px);align-items:start}
+  @media (max-width:720px){ .duo{grid-template-columns:1fr} }
+
+  figure{margin:0}
+  figure img{
+    width:100%;height:auto;display:block;border-radius:14px;
+    border:1px solid rgba(255,194,61,.22);
+    box-shadow:0 18px 40px -22px rgba(0,0,0,.95);
+  }
+  figcaption{color:#a28f80;font-size:11.5px;margin-top:8px;line-height:1.5}
+  figcaption b{color:#f0d9a8}
+
+  h3{margin:0 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b08f6a;font-weight:600}
+  ol.steps,ul.tips{margin:0 0 16px;padding-left:20px;font-size:14px;color:#e6dacd}
+  ol.steps li,ul.tips li{margin-bottom:6px}
+  ol.steps b,ul.tips b{color:#fff4e6;font-weight:600}
+  kbd{
+    font:inherit;font-size:11.5px;background:rgba(255,194,61,.14);border:1px solid rgba(255,194,61,.3);
+    border-bottom-width:2px;color:#ffe9c7;border-radius:6px;padding:1px 6px;
+  }
+
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 16px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px dashed rgba(255,194,61,.14)}
+  th{color:#b08f6a;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+  td:first-child{color:#e8d6c6;white-space:nowrap}
+
+  .open-game{
+    display:inline-block;margin-top:2px;font-size:11.5px;font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;text-decoration:none;color:#1b0a12;
+    background:linear-gradient(135deg,var(--amber),var(--warm));
+    padding:10px 18px;border-radius:10px;box-shadow:0 12px 26px -14px rgba(255,138,92,.95);
+  }
+  .open-game:hover{filter:brightness(1.06)}
+
+  /* мини-доска для разбора сапёра */
+  .board-demo{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:200px;margin:0 0 10px;
+    padding:8px;border-radius:14px;background:linear-gradient(180deg,#111a2e,#0b1120);
+    border:1px solid rgba(91,156,255,.22);
+  }
+  .bd{
+    aspect-ratio:1/1;display:grid;place-items:center;border-radius:6px;
+    font:700 13px/1 "Segoe UI",Arial,sans-serif;color:#dfe9ff;
+    background:linear-gradient(180deg,#22304f,#1a2440);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+  }
+  .bd.open{background:#0e1526;box-shadow:inset 0 0 0 1px rgba(91,156,255,.12)}
+  .bd.flag{color:var(--gold)}
+  .bd.key{box-shadow:0 0 0 2px var(--gold), inset 0 1px 0 rgba(255,255,255,.09)}
+  .bd.n1{color:#5b9cff}.bd.n2{color:#4ade80}
+  .legend{font-size:12px;color:var(--dim);margin:0 0 14px}
+  .legend b{color:#cfdcf2}
+
+  .two-boards{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .board-demo.small{grid-template-columns:repeat(3,1fr);max-width:126px;margin:0 0 6px}
+  .board-demo.small .bd{font-size:11px}
+  .arrow{color:var(--accent);font-size:20px;margin-top:-14px}
+
+  /* схема понга */
+  .pong-demo{
+    position:relative;width:100%;aspect-ratio:3/2;border-radius:14px;overflow:hidden;
+    background:#0b1220;border:1px solid rgba(91,156,255,.22);
+  }
+  .pd-net{position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-1px);
+    background:repeating-linear-gradient(to bottom,rgba(91,156,255,.35) 0 8px,transparent 8px 20px)}
+  .pd-paddle{position:absolute;top:38%;width:8px;height:26%;border-radius:4px}
+  .pd-paddle.left{left:4%;background:var(--accent);box-shadow:0 0 14px rgba(56,240,200,.75)}
+  .pd-paddle.right{right:4%;background:var(--pink);box-shadow:0 0 14px rgba(255,77,125,.75)}
+  .pd-ball{position:absolute;left:44%;top:46%;width:12px;height:12px;border-radius:50%;
+    background:#fff;box-shadow:0 0 16px rgba(255,255,255,.85)}
+  .pd-label{position:absolute;bottom:8px;font-size:10px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+  .pd-label.left{left:8%}
+  .pd-label.right{right:8%}
+
+  .note{
+    border-left:3px solid var(--amber);background:rgba(255,194,61,.09);
+    padding:10px 14px;border-radius:0 10px 10px 0;font-size:13.5px;color:#f0e0c4;margin:0 0 16px;
+  }
+  .note b{color:var(--amber)}
+
+  footer{color:#a28f80;font-size:12px;text-align:center;margin-top:26px;line-height:1.8}
+  footer a{color:#ffc98a}
+  footer a:hover{color:#ff8a5c}
+  footer .fnav{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+  footer .fnav a{
+    font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;
+    color:#e8d6c6;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,194,61,.22);
+    background:rgba(255,194,61,.07);
+  }
+  footer .fnav a:hover{background:rgba(255,61,129,.16);border-color:rgba(255,61,129,.45);color:#ffeaf2}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <a class="brand" href="index.html"><img src="icon-192.png" alt=""><span>Neon Arcade</span></a>
+    <nav class="topnav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+      <a href="hub.html">Все игры</a>
+      <a class="on" href="guide.html">Как играть</a>
+      <a href="landing.html">О проекте</a>
+    </nav>
+  </header>
+
+  <h1>Как играть</h1>
+
+  <p class="lead">
+    Справочник по всем шести играм: правило в одну строку, живая анимация механики, скриншот настоящей партии,
+    пошаговые действия и пара хитростей. Сложность переключается кнопкой в шапке любой страницы.
+  </p>
+
+  <nav class="chips">
+    <a href="#snake">🐍 Змейка</a>
+    <a href="#g2048">🧩 2048</a>
+    <a href="#tetris">🟪 Тетрис</a>
+    <a href="#breakout">🕹️ Арканоид</a>
+    <a href="#mines">💣 Сапёр</a>
+    <a href="#pong">🏓 Понг на двоих</a>
+  </nav>
+
+  <!-- ЗМЕЙКА -->
+  <section class="game" id="snake">
+    <h2><span class="num">01</span> 🐍 Змейка</h2>
+    <p class="rule">Веди змейку, ешь сферы и расти. <b>Смерть — стена или собственный хвост.</b></p>
+
+    <div class="demo">
+      <canvas data-demo="snake" id="demo-snake" width="720" height="405"
+        aria-label="Анимация: змейка сама собирает сферы и растёт"></canvas>
+      <div class="crt"></div>
+      <span class="tag">анимация · змейка играет сама</span>
+    </div>
+
+    <div class="duo">
+      <figure>
+        <img src="docs/img/snake.png" alt="Партия в змейку: тело змейки и красная сфера" loading="lazy">
+        <figcaption><b>Пример партии.</b> Голова — светлая, хвост темнее. Розовая сфера — еда, сверху счёт и длина.</figcaption>
+      </figure>
+
+      <div>
+        <h3>Что делать</h3>
+        <ol class="steps">
+          <li>Стрелки или <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — поворот. На телефоне свайп или крестовина.</li>
+          <li>Съел сферу → <b>+10 очков</b> и хвост длиннее на 1.</li>
+          <li>Каждая сфера ускоряет змейку — планируй поворот заранее.</li>
+          <li><kbd>Space</kbd> — пауза, <kbd>R</kbd> — заново.</li>
+        </ol>
+
+        <h3>Хитрости</h3>
+        <ul class="tips">
+          <li>Двигайся «змейкой» по периметру, пока поле свободно — меньше риска запереть себя.</li>
+          <li>Развернуться на 180° нельзя: нажатие в хвост игнорируется.</li>
+          <li>На лёгкой сложности стены <b>прозрачные</b> — змейка выходит с другой стороны.</li>
+        </ul>
+
+        <table>
+          <tr><th>Сложность</th><th>Поле</th><th>Скорость</th><th>Стены</th></tr>
+          <tr><td>лёгкая</td><td>16×16</td><td>медленная</td><td>сквозь</td></tr>
+          <tr><td>обычная</td><td>20×20</td><td>средняя</td><td>смерть</td></tr>
+          <tr><td>сложная</td><td>24×24</td><td>быстрая</td><td>смерть</td></tr>
+        </table>
+
+        <a class="open-game" href="games/snake.html">Играть →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2048 -->
+  <section class="game" id="g2048">
+    <h2><span class="num">02</span> 🧩 2048</h2>
+    <p class="rule">Сдвигай все плитки сразу; одинаковые числа сливаются в удвоенное. <b>Цель — плитка 2048</b> (на лёгкой 1024).</p>
+
+    <div class="demo">
+      <canvas data-demo="2048" id="demo-g2048" width="720" height="405"
+        aria-label="Анимация: плитки 2048 сами сдвигаются и сливаются"></canvas>
+      <div class="crt"></div>
+      <span class="tag">анимация · как сливаются плитки</span>
+    </div>
+
+    <div class="duo">
+      <figure>
+        <img src="docs/img/2048.png" alt="Поле 2048 с плитками разного достоинства" loading="lazy">
+        <figcaption><b>Пример партии.</b> Плитки от 2 до 512. Чем больше число — тем «горячее» цвет.</figcaption>
+      </figure>
+
+      <div>
+        <h3>Что делать</h3>
+        <ol class="steps">
+          <li>Стрелка влево — <b>все</b> плитки едут влево и прижимаются к краю.</li>
+          <li>Две одинаковые при столкновении дают одну вдвое больше (2+2=4, 4+4=8…).</li>
+          <li>За слияние капают очки: 4, 8, 16 — столько же, сколько новая плитка.</li>
+          <li>После каждого хода появляется новая плитка (2 или 4).</li>
+          <li>Поле забито и сливать нечего — конец партии.</li>
+        </ol>
+
+        <div class="note"><b>Главное правило:</b> держи крупные плитки в одном углу и старайся не «разбивать» ряд, где они стоят.</div>
+
+        <h3>Хитрости</h3>
+        <ul class="tips">
+          <li>Пользуйся только двумя направлениями (например, влево и вверх) — так крупные плитки остаются в углу.</li>
+          <li>Кнопка <b>«Отменить»</b> (или <kbd>Z</kbd>) откатывает ход: 3 раза на лёгкой, 1 на обычной, 0 на сложной.</li>
+          <li>Порядок в ряду — залог успеха: строй «лестницу» 2-4-8-16 от угла.</li>
+        </ul>
+
+        <a class="open-game" href="games/2048.html">Играть →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ТЕТРИС -->
+  <section class="game" id="tetris">
+    <h2><span class="num">03</span> 🟪 Тетрис</h2>
+    <p class="rule">Складывай падающие фигуры так, чтобы ряд заполнился целиком — <b>полный ряд исчезает</b>.</p>
+
+    <div class="demo">
+      <canvas data-demo="tetris" id="demo-tetris" width="720" height="405"
+        aria-label="Анимация: фигуры падают в стакан и собранные ряды исчезают"></canvas>
+      <div class="crt"></div>
+      <span class="tag">анимация · ряд собрался и исчез</span>
+    </div>
+
+    <div class="duo">
+      <figure>
+        <img src="docs/img/tetris.png" alt="Стакан тетриса с уложенными блоками и фигурой в полёте" loading="lazy">
+        <figcaption><b>Пример партии.</b> Слева стакан, справа «Дальше» — следующая фигура и «Запас».</figcaption>
+      </figure>
+
+      <div>
+        <h3>Что делать</h3>
+        <ol class="steps">
+          <li><kbd>←</kbd> <kbd>→</kbd> — двигать фигуру, <kbd>↓</kbd> — ускорить падение.</li>
+          <li><kbd>↑</kbd> или <kbd>X</kbd> — поворот, <kbd>Z</kbd> — поворот в другую сторону.</li>
+          <li><kbd>Space</kbd> — сбросить фигуру до упора (даёт больше очков).</li>
+          <li><kbd>C</kbd> — отложить фигуру в «Запас» (один раз за ход).</li>
+        </ol>
+
+        <h3>Очки и скорость</h3>
+        <table>
+          <tr><th>Событие</th><th>Очки</th></tr>
+          <tr><td>1 / 2 / 3 / 4 ряда</td><td>100 / 300 / 500 / 800 × уровень</td></tr>
+          <tr><td>сброс фигуры</td><td>+2 за каждую клетку падения</td></tr>
+          <tr><td>каждые 10 рядов</td><td>+1 уровень, фигуры быстрее</td></tr>
+        </table>
+
+        <h3>Хитрости</h3>
+        <ul class="tips">
+          <li>Держи столбцы ровными: одна «яма» глубиной в 3 клетки обычно и убивает партию.</li>
+          <li>Полоску <b>I</b> приберегай на 4 ряда сразу — это 800 очков вместо 100.</li>
+          <li>На сложной сложности партия начинается сразу с 5 уровня.</li>
+        </ul>
+
+        <a class="open-game" href="games/tetris.html">Играть →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- АРКАНОИД -->
+  <section class="game" id="breakout">
+    <h2><span class="num">04</span> 🕹️ Арканоид</h2>
+    <p class="rule">Отбивай мяч платформой и выбей <b>все плитки</b>. Мяч упал — минус жизнь.</p>
+
+    <div class="demo">
+      <canvas data-demo="breakout" id="demo-breakout" width="720" height="405"
+        aria-label="Анимация: мяч сам отбивается от платформы и разбивает плитки"></canvas>
+      <div class="crt"></div>
+      <span class="tag">анимация · мяч и платформа</span>
+    </div>
+
+    <div class="duo">
+      <figure>
+        <img src="docs/img/breakout.png" alt="Арканоид: кирпичи, мяч и платформа" loading="lazy">
+        <figcaption><b>Пример партии.</b> Цветные плитки, мяч в полёте, зелёная капсула-бонус и надпись об активном эффекте.</figcaption>
+      </figure>
+
+      <div>
+        <h3>Что делать</h3>
+        <ol class="steps">
+          <li>Веди платформу мышью, пальцем или <kbd>←</kbd><kbd>→</kbd>.</li>
+          <li>Клик или <kbd>Space</kbd> — запустить мяч.</li>
+          <li>Верхний ряд плиток <b>прочнее</b>: его надо ударить дважды.</li>
+          <li>Все плитки выбиты → новый уровень, мяч быстрее.</li>
+        </ol>
+
+        <h3>Бонусы</h3>
+        <table>
+          <tr><th>Капсула</th><th>Что делает</th></tr>
+          <tr><td><b style="color:#38f0c8">W</b></td><td>широкая платформа, 12 секунд</td></tr>
+          <tr><td><b style="color:#5b9cff">S</b></td><td>мяч летит медленнее, 8 секунд</td></tr>
+          <tr><td><b style="color:#ff4d7d">+</b></td><td>дополнительный мяч (до 6)</td></tr>
+        </table>
+
+        <h3>Хитрости</h3>
+        <ul class="tips">
+          <li>Мяч отскакивает по-разному: <b>краем платформы</b> — под углом, центром — почти вертикально.</li>
+          <li>Подбирай капсулы заранее — они падают туда, где был разбит кирпич.</li>
+          <li>Не загоняй мяч в угол: там он теряет скорость и уходит за платформу.</li>
+        </ul>
+
+        <a class="open-game" href="games/breakout.html">Играть →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- САПЁР -->
+  <section class="game" id="mines">
+    <h2><span class="num">05</span> 💣 Сапёр</h2>
+    <p class="rule">Поле с минами. Открывай клетки и считай: <b>цифра говорит, сколько мин рядом</b>. Наступил на мину — партия кончилась.</p>
+
+    <div class="demo">
+      <canvas data-demo="mines" id="demo-mines" width="720" height="405"
+        aria-label="Анимация: поле сапёра само открывает безопасные клетки и ставит флажки"></canvas>
+      <div class="crt"></div>
+      <span class="tag">анимация · цифры и флажки</span>
+    </div>
+
+    <div class="duo">
+      <figure>
+        <img src="docs/img/minesweeper.png" alt="Поле сапёра: открытые клетки с цифрами и флажки" loading="lazy">
+        <figcaption><b>Пример партии.</b> Тёмные клетки — открытые (с цифрами), синие — закрытые, ⚑ — флажки на минах.</figcaption>
+      </figure>
+
+      <div>
+        <h3>Как читать цифры</h3>
+        <div class="board-demo" aria-hidden="true">
+          <span class="bd open"> </span>
+          <span class="bd open n1">1</span>
+          <span class="bd flag">⚑</span>
+          <span class="bd"> </span>
+          <span class="bd open"> </span>
+          <span class="bd open n2 key">2</span>
+          <span class="bd"> </span>
+          <span class="bd"> </span>
+          <span class="bd"> </span>
+          <span class="bd flag">⚑</span>
+          <span class="bd"> </span>
+          <span class="bd"> </span>
+          <span class="bd"> </span>
+          <span class="bd"> </span>
+          <span class="bd"> </span>
+          <span class="bd"> </span>
+        </div>
+        <p class="legend">
+          Клетка <b>«2»</b> (обведена) граничит с восемью клетками, и ровно две из них — мины.
+          Ты уже пометил их флажками <b>⚑</b> — значит все остальные соседи безопасны, их можно открывать.
+        </p>
+
+        <h3>Раскрытие вокруг цифры (chording)</h3>
+        <div class="two-boards">
+          <div>
+            <div class="board-demo small" aria-hidden="true">
+              <span class="bd open n1">1</span>
+              <span class="bd flag">⚑</span>
+              <span class="bd"> </span>
+              <span class="bd"> </span>
+              <span class="bd open n1 key">1</span>
+              <span class="bd"> </span>
+              <span class="bd"> </span>
+              <span class="bd"> </span>
+              <span class="bd"> </span>
+            </div>
+            <div class="legend">до: флажок стоит, соседи закрыты</div>
+          </div>
+          <div class="arrow">→</div>
+          <div>
+            <div class="board-demo small" aria-hidden="true">
+              <span class="bd open n1">1</span>
+              <span class="bd flag">⚑</span>
+              <span class="bd open n2">2</span>
+              <span class="bd open n1">1</span>
+              <span class="bd open n1">1</span>
+              <span class="bd open n2">2</span>
+              <span class="bd open"> </span>
+              <span class="bd open n1">1</span>
+              <span class="bd open n1">1</span>
+            </div>
+            <div class="legend">после клика по цифре</div>
+          </div>
+        </div>
+        <p class="legend">
+          Когда вокруг цифры столько же флажков, сколько она показывает, щёлкни по самой цифре —
+          все остальные соседи откроются разом. Работает и двойной клик, и средняя кнопка мыши.
+          Наведи на цифру — игра подсветит зелёным, что откроется. Если флажков не хватает, цифра мигнёт красным.
+        </p>
+
+        <h3>Что делать</h3>
+        <ol class="steps">
+          <li><b>Клик</b> по клетке — открыть. Пустые клетки раскрывают целую область сами.</li>
+          <li><b>Правый клик</b> или <b>долгое нажатие</b> — поставить флажок там, где мина (счётчик «Мин» уменьшается).</li>
+          <li>На телефоне удобно включить кнопку <b>⚑ флажки: вкл</b> — тогда клик ставит флаг, а не открывает.</li>
+          <li>Первый клик <b>всегда безопасен</b> — мины расставляются после него, вокруг этой клетки их нет.</li>
+          <li>Открыл все безопасные клетки — победа, время идёт в рекорд.</li>
+        </ol>
+
+        <div class="note">
+          <b>Застрял?</b> Жми <b>💡 подсказка</b>: игра откроет одну безопасную клетку и добавит
+          <b>+5 секунд</b> к времени. Так можно учиться, не теряя партию.
+        </div>
+
+        <h3>Хитрости</h3>
+        <ul class="tips">
+          <li>Начинай с центра или угла, где больше шансов открыть большую пустую область.</li>
+          <li>Цифра «1» у стены означает меньше клеток-соседей — там считают только реальных соседей.</li>
+          <li>Не ставь флажки «на всякий случай»: флаг закрывает клетку от случайного клика, но мешает считать.</li>
+        </ul>
+
+        <table>
+          <tr><th>Сложность</th><th>Поле</th><th>Мин</th></tr>
+          <tr><td>лёгкая</td><td>9×9</td><td>10</td></tr>
+          <tr><td>обычная</td><td>12×12</td><td>22</td></tr>
+          <tr><td>сложная</td><td>16×16</td><td>40</td></tr>
+        </table>
+
+        <a class="open-game" href="games/minesweeper.html">Играть →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПОНГ -->
+  <section class="game" id="pong">
+    <h2><span class="num">06</span> 🏓 Понг на двоих</h2>
+    <p class="rule">Два игрока за одним экраном: отбивай мяч своей платформой. <b>Первый до 7 очков побеждает.</b></p>
+
+    <div class="demo">
+      <canvas data-demo="pong" id="demo-pong" width="720" height="405"
+        aria-label="Анимация: матч в понг, обе платформы играют сами"></canvas>
+      <div class="crt"></div>
+      <span class="tag">анимация · матч на двоих</span>
+    </div>
+
+    <div class="duo">
+      <figure>
+        <img src="docs/img/pong.png" alt="Матч в понг на двоих: две платформы, мяч и счёт" loading="lazy">
+        <figcaption><b>Пример матча.</b> Счёт 3:4, слева зелёная платформа (W/S), справа розовая (↑/↓), мяч в полёте.</figcaption>
+      </figure>
+
+      <div>
+        <h3>Что делать</h3>
+        <ol class="steps">
+          <li>Левый игрок: <kbd>W</kbd> — вверх, <kbd>S</kbd> — вниз.</li>
+          <li>Правый игрок: <kbd>↑</kbd> и <kbd>↓</kbd> (или геймпад).</li>
+          <li><kbd>Space</kbd> — подача, <kbd>P</kbd> — пауза, <kbd>R</kbd> — новый матч.</li>
+          <li>На телефоне: тяни пальцем по своей половине экрана.</li>
+        </ol>
+
+        <h3>Хитрости</h3>
+        <ul class="tips">
+          <li>Мяч отскакивает под углом от края платформы — центром бей прямо.</li>
+          <li>Каждый отскок ускоряет мяч: длинный розыгрыш — это быстро.</li>
+          <li>Сложность влияет на скорость мяча и высоту платформы у обоих.</li>
+        </ul>
+
+        <a class="open-game" href="games/pong.html">Играть →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="fnav">
+      <a href="index.html">Главная</a>
+      <a href="hub.html">Все игры</a>
+      <a href="landing.html">О проекте</a>
+    </div>
+    Все картинки на странице — настоящие скриншоты игр (сняты в headless-браузере, режим <code>?demo=1</code>).<br>
+    Все анимации — те же демо-режимы, что на главной: рисуются в браузере, ничего не скачивают.<br>
+    Звук вкл/выкл — кнопка 🔊 в левом нижнем углу игры или клавиша <kbd>M</kbd>, музыка — ♪ или <kbd>N</kbd>.<br>
+    Игры ставятся как приложение (PWA): в Chrome/Edge — кнопка <b>⤓ установить</b> в шапке, на iPhone — «На экран «Домой»». После установки работают без интернета.
+  </footer>
+
+</div>
+
+<script src="games/pwa.js"></script>
+<script src="games/demos.js"></script>
+<script>
+  (() => {
+    if (!window.Demos) return;
+    const canvases = document.querySelectorAll("canvas[data-demo]");
+    for (const cv of canvases) {
+      Demos.mount(cv, cv.dataset.demo);
+    }
+  })();
+</script>
+</body>
+</html>

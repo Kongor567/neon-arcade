@@ -1,0 +1,15 @@
+# Netlify / Cloudflare Pages: сайт статический, сборка не нужна.
+# Деплой: перетащить папку проекта в Netlify Drop или подключить репозиторий.
+
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.json"
+  [headers.values]
+    Cache-Control = "no-cache"

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Arcade — все игры</title>
+<style>
+  :root{
+    --bg:#080b14;--accent:#38f0c8;--accent2:#5b9cff;--gold:#edc22e;
+    --hot:#ff3d81;--amber:#ffc23d;--warm:#ff8a5c;--cream:#ffe9c7;
+    --text:#e8f1ff;--dim:#6d7d99;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;padding:clamp(20px,5vw,48px) 16px;
+    background:
+      radial-gradient(1000px 680px at 10% -10%, #3a1a24 0%, transparent 58%),
+      radial-gradient(880px 620px at 100% 4%, #33113f 0%, transparent 54%),
+      radial-gradient(900px 700px at 50% 112%, #382a12 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    display:flex;flex-direction:column;align-items:center;gap:26px;
+  }
+  .topnav{
+    width:100%;max-width:760px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .topnav .mark{
+    display:flex;align-items:center;gap:8px;text-decoration:none;
+    font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--cream);
+  }
+  .topnav .mark img{width:24px;height:24px;border-radius:7px}
+  .topnav .links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .topnav .links a{
+    font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:#e8d6c6;
+    padding:7px 11px;border-radius:8px;border:1px solid transparent;transition:.15s;
+  }
+  .topnav .links a:hover{color:#fff3e2;background:rgba(255,194,61,.12);border-color:rgba(255,194,61,.32)}
+  .topnav .links a.on{color:#1b0a12;background:linear-gradient(135deg,var(--amber),var(--warm));border-color:transparent}
+  .topnav .links a.about{color:#ffd7a1;border-color:rgba(255,194,61,.28);background:rgba(255,194,61,.08)}
+  header{text-align:center;max-width:560px}
+  h1{
+    margin:0 0 8px;font-size:clamp(24px,6vw,36px);letter-spacing:.14em;text-transform:uppercase;
+    background:linear-gradient(90deg,var(--accent),var(--amber) 54%,var(--hot));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  header p{margin:0;color:var(--dim);font-size:14px;line-height:1.6}
+
+  .grid{
+    display:grid;gap:16px;width:100%;max-width:760px;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  }
+  .game{
+    position:relative;display:flex;flex-direction:column;gap:10px;
+    padding:20px;border-radius:18px;text-decoration:none;color:inherit;
+    background:linear-gradient(180deg,rgba(24,36,60,.9),rgba(14,20,36,.92));
+    border:1px solid rgba(91,156,255,.18);
+    box-shadow:0 18px 44px -22px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
+    transition:transform .16s ease, border-color .16s, box-shadow .16s;
+    overflow:hidden;
+  }
+  .game::after{
+    content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;
+    background:radial-gradient(420px 200px at 50% -20%, var(--tint,rgba(56,240,200,.16)), transparent 70%);
+    opacity:.9;
+  }
+  .game:hover{
+    transform:translateY(-3px);
+    border-color:var(--line,rgba(56,240,200,.45));
+    box-shadow:0 26px 60px -26px rgba(0,0,0,.95), 0 0 0 1px var(--line,rgba(56,240,200,.25));
+  }
+  .game:active{transform:translateY(-1px) scale(.995)}
+  .game .top{display:flex;align-items:center;gap:10px}
+  .badge{
+    width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+    font-size:19px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  }
+  .game h2{margin:0;font-size:17px;letter-spacing:.04em}
+  .game .kind{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+  .game p{margin:0;color:var(--dim);font-size:13px;line-height:1.55}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .pill{
+    font-size:11px;padding:4px 9px;border-radius:999px;color:#f0ddc4;
+    background:rgba(255,194,61,.09);border:1px solid rgba(255,194,61,.22);
+  }
+  .play{
+    margin-top:4px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink,var(--accent));
+  }
+  .snake{--tint:rgba(56,240,200,.18);--line:rgba(56,240,200,.45);--ink:var(--accent)}
+  .g2048{--tint:rgba(237,194,46,.16);--line:rgba(237,194,46,.45);--ink:var(--gold)}
+  .tetris{--tint:rgba(176,107,255,.18);--line:rgba(176,107,255,.45);--ink:#b06bff}
+  .breakout{--tint:rgba(91,156,255,.18);--line:rgba(91,156,255,.45);--ink:var(--accent2)}
+  .mines{--tint:rgba(255,77,125,.14);--line:rgba(255,77,125,.4);--ink:#ff4d7d}
+  .pong{--tint:rgba(56,240,200,.14);--line:rgba(56,240,200,.45);--ink:var(--accent)}
+
+  footer{color:#a28f80;font-size:12px;text-align:center;line-height:1.7;max-width:560px}
+  footer a{color:#ffc98a;text-decoration:none}
+  footer a:hover{color:#ff8a5c}
+
+  .records{
+    width:100%;max-width:760px;padding:18px 20px;border-radius:18px;
+    background:linear-gradient(180deg,rgba(42,28,36,.86),rgba(16,12,20,.92));
+    border:1px solid rgba(255,194,61,.16);
+    box-shadow:inset 0 1px 0 rgba(255,214,168,.06), 0 22px 50px -34px rgba(0,0,0,.9);
+  }
+  .records h2{
+    margin:0 0 12px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#b08f6a;font-weight:600;
+    display:flex;align-items:center;gap:10px;
+  }
+  .records h2 button{
+    margin-left:auto;background:transparent;border:1px solid rgba(255,194,61,.24);color:#c3ae9c;
+    border-radius:8px;padding:5px 9px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    cursor:pointer;transition:.15s;
+  }
+  .records h2 button:hover{color:#ffc2d3;border-color:rgba(255,77,125,.5);background:rgba(255,61,129,.1)}
+  .records ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+  .records li{
+    display:flex;align-items:center;gap:10px;padding:8px 2px;flex-wrap:wrap;
+    border-bottom:1px dashed rgba(255,194,61,.12);
+  }
+  .records li:last-child{border-bottom:0}
+  .records .ico{width:22px;text-align:center;font-size:14px}
+  .records .name{flex:1;min-width:92px;font-size:13.5px;color:#e8d6c6}
+  .records .vals{display:flex;gap:6px}
+  .records .lvl{
+    display:flex;align-items:baseline;gap:5px;padding:3px 7px;border-radius:8px;
+    background:rgba(255,194,61,.05);border:1px solid rgba(255,194,61,.14);
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .records .lvl i{font-style:normal;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#a58b6e}
+  .records .lvl b{font-size:13.5px;font-weight:700;color:var(--amber)}
+  .records .lvl.empty b{color:#5b4a3a;font-weight:600}
+  .records .lvl.cur{border-color:rgba(255,194,61,.52);background:rgba(255,194,61,.13)}
+  .records .lvl.cur i{color:#ffc2d3}
+  .records .rechint{margin:-6px 0 10px;font-size:11.5px;line-height:1.6;color:#9c8878}
+  .records .rechint.only{margin:0}
+
+  .diffhint{
+    max-width:640px;margin:-8px auto 0;text-align:center;color:#a28f80;
+    font-size:12px;line-height:1.7;
+  }
+  .diffhint b{color:#f0d9a8;font-weight:600}
+
+  .ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;margin-top:12px}
+  .achItem{
+    display:grid;grid-template-columns:auto 1fr;gap:1px 8px;align-items:center;
+    padding:9px 11px;border-radius:11px;background:rgba(255,194,61,.05);
+    border:1px solid rgba(255,194,61,.13);opacity:.5;transition:.15s;
+  }
+  .achItem.on{
+    opacity:1;background:linear-gradient(135deg,rgba(255,194,61,.22),rgba(255,61,129,.14));
+    border-color:rgba(255,194,61,.46);
+  }
+  .achItem .ai{font-size:16px;grid-row:span 2}
+  .achItem .an{font-size:12.5px;color:#f3e2cf;font-weight:600}
+  .achItem .ah{font-size:10.5px;color:#a28f80;line-height:1.35}
+  .achSummary{margin:12px 0 0;font-size:11.5px;color:#a28f80;letter-spacing:.04em}
+
+  .guideLink{
+    display:inline-block;margin:16px auto 0;font-size:11.5px;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;text-decoration:none;
+    color:#1b0a12;background:linear-gradient(135deg,var(--amber),var(--warm));
+    padding:11px 20px;border-radius:11px;box-shadow:0 12px 28px -14px rgba(255,138,92,.95);
+  }
+  .guideLink:hover{filter:brightness(1.06)}
+  kbd{
+    font:inherit;font-size:11px;background:rgba(255,194,61,.14);
+    border:1px solid rgba(255,194,61,.3);border-bottom-width:2px;
+    color:#ffe9c7;border-radius:6px;padding:2px 6px;
+  }
+</style>
+</head>
+<body>
+  <nav class="topnav" aria-label="Основная навигация">
+    <a class="mark" href="index.html"><img src="icon-192.png" alt=""> Neon Arcade</a>
+    <div class="links">
+      <a href="index.html">Главная</a>
+      <a class="on" href="hub.html">Все игры</a>
+      <a href="guide.html">Как играть</a>
+      <a class="about" href="landing.html">О проекте</a>
+    </div>
+  </nav>
+
+  <header>
+    <h1>Все игры</h1>
+    <p>Шесть мини-игр, один вечер. Все работают мышкой, клавиатурой и свайпами на телефоне, рекорды хранятся у тебя в браузере.</p>
+  </header>
+
+  <div class="grid">
+    <a class="game snake" href="games/snake.html">
+      <div class="top">
+        <div class="badge">🐍</div>
+        <div>
+          <h2>Змейка</h2>
+          <div class="kind">аркада · рефлексы</div>
+        </div>
+      </div>
+      <p>Расти, собирая сферы, и не врезайся в стены. Чем длиннее — тем быстрее.</p>
+      <div class="meta"><span class="pill">клавиатура + свайпы</span><span class="pill">рекорд</span><span class="pill">пауза</span></div>
+      <div class="play">Играть →</div>
+    </a>
+
+    <a class="game g2048" href="games/2048.html">
+      <div class="top">
+        <div class="badge">🧩</div>
+        <div>
+          <h2>2048</h2>
+          <div class="kind">головоломка · логика</div>
+        </div>
+      </div>
+      <p>Сдвигай плитки, сливай одинаковые числа и собери плитку 2048. Есть отмена хода.</p>
+      <div class="meta"><span class="pill">отмена хода</span><span class="pill">анимации</span><span class="pill">рекорд</span></div>
+      <div class="play">Играть →</div>
+    </a>
+
+    <a class="game tetris" href="games/tetris.html">
+      <div class="top">
+        <div class="badge">🟪</div>
+        <div>
+          <h2>Тетрис</h2>
+          <div class="kind">аркада · рефлексы</div>
+        </div>
+      </div>
+      <p>Собирай полные ряды, пока стакан не переполнился. Скорость растёт с каждым уровнем.</p>
+      <div class="meta"><span class="pill">запас фигуры</span><span class="pill">призрак падения</span><span class="pill">уровни</span></div>
+      <div class="play">Играть →</div>
+    </a>
+
+    <a class="game breakout" href="games/breakout.html">
+      <div class="top">
+        <div class="badge">🕹️</div>
+        <div>
+          <h2>Арканоид</h2>
+          <div class="kind">аркада · физика</div>
+        </div>
+      </div>
+      <p>Отбивай мяч платформой и выбей все плитки. Три мяча, бесконечные уровни.</p>
+      <div class="meta"><span class="pill">мышь + свайпы</span><span class="pill">частицы</span><span class="pill">рекорд</span></div>
+      <div class="play">Играть →</div>
+    </a>
+
+    <a class="game mines" href="games/minesweeper.html">
+      <div class="top">
+        <div class="badge">💣</div>
+        <div>
+          <h2>Сапёр</h2>
+          <div class="kind">головоломка · логика</div>
+        </div>
+      </div>
+      <p>Открывай клетки, считай соседние мины и ставь флаги. Первый клик всегда безопасен.</p>
+      <div class="meta"><span class="pill">9×9 и 16×16</span><span class="pill">флажки</span><span class="pill">рекорд времени</span></div>
+      <div class="play">Играть →</div>
+    </a>
+
+    <a class="game pong" href="games/pong.html">
+      <div class="top">
+        <div class="badge">🏓</div>
+        <div>
+          <h2>Понг на двоих</h2>
+          <div class="kind">кооп · на одном экране</div>
+        </div>
+      </div>
+      <p>Два игрока за одним экраном: левый — W/S, правый — ↑/↓. Матч до 7 очков, мяч разгоняется.</p>
+      <div class="meta"><span class="pill">2 игрока</span><span class="pill">геймпад</span><span class="pill">до 7 очков</span></div>
+      <div class="play">Играть →</div>
+    </a>
+  </div>
+
+  <footer>
+    Управление: <kbd>← ↑ ↓ →</kbd> или <kbd>W A S D</kbd> · в 2048 <kbd>Z</kbd> — отмена, <kbd>R</kbd> — заново · на телефоне свайпы и крестовина<br>
+    Сложность переключается кнопкой в шапке и действует во всех играх; звук и музыка — кнопками в левом нижнем углу.<br>
+    Рекорды хранятся в этом браузере · <a href="landing.html">о проекте</a> ·
+    <a href="guide.html">как играть</a> ·
+    <a href="index.html">на главную</a>
+  </footer>
+
+  <section class="records">
+    <h2>Твои рекорды<button type="button" id="resetRecords">сбросить</button></h2>
+    <p class="rechint">У каждой сложности свой рекорд: результат с лёгкой больше не спорит со сложной. Сейчас выбрана сложность подсвеченной плашкой.</p>
+    <ul id="recordsList"></ul>
+  </section>
+
+  <p class="diffhint">
+    <b>Сложность</b> (кнопка в шапке) меняет всё сразу: размер поля и скорость змейки,
+    цель в 2048 и число отмен, стартовый уровень тетриса, жизни и ширину платформы в арканоиде,
+    размер поля в сапёре.
+  </p>
+
+  <p style="text-align:center;margin:0">
+    <a class="guideLink" href="guide.html">Как играть — с примерами →</a>
+  </p>
+
+  <script src="games/pwa.js"></script>
+  <script src="games/settings.js"></script>
+  <section class="records" id="statsBlock">
+    <h2>Статистика и достижения<button type="button" id="resetStats">сбросить</button></h2>
+    <ul id="playsList"></ul>
+    <div class="ach" id="achList"></div>
+    <p class="achSummary" id="achSummary"></p>
+  </section>
+
+  <section class="records" id="tutorialBlock">
+    <h2>Обучение в играх<button type="button" id="resetTutorial">показать заново</button></h2>
+    <p class="rechint only" id="tutorialInfo" aria-live="polite"></p>
+  </section>
+
+  <script src="games/stats.js"></script>
+  <script>
+    (() => {
+      const playsList = document.getElementById("playsList");
+      const achList = document.getElementById("achList");
+      const summary = document.getElementById("achSummary");
+
+      function render() {
+        if (!window.Stats) return;
+        const d = Stats.all();
+
+        playsList.innerHTML = "";
+        for (const g of d.games) {
+          const plays = d.plays[g.id] || 0;
+          const wins = d.wins[g.id] || 0;
+          const best = d.best[g.id] || 0;
+          const li = document.createElement("li");
+          const parts = [plays + " " + plural(plays, "партия", "партии", "партий")];
+          if (wins) parts.push(wins + " " + plural(wins, "победа", "победы", "побед"));
+          if (best) parts.push("лучший " + best);
+          li.innerHTML =
+            '<span class="ico">' + g.icon + "</span>" +
+            '<span class="name">' + g.name + "</span>" +
+            '<span class="val' + (plays ? "" : " empty") + '">' +
+            (plays ? parts.join(" · ") : "ещё не играл") + "</span>";
+          playsList.appendChild(li);
+        }
+
+        achList.innerHTML = "";
+        for (const a of d.achievements) {
+          const el = document.createElement("div");
+          el.className = "achItem" + (a.unlocked ? " on" : "");
+          el.title = a.hint;
+          el.innerHTML = '<span class="ai">' + a.icon +
+            '</span><span class="an">' + a.name +
+            '</span><span class="ah">' + a.hint + "</span>";
+          achList.appendChild(el);
+        }
+        summary.textContent = "Открыто " + d.unlockedCount + " из " + d.achievementsTotal +
+          " · всего партий: " + d.total;
+      }
+
+      function plural(n, one, few, many) {
+        const m10 = n % 10, m100 = n % 100;
+        if (m10 === 1 && m100 !== 11) return one;
+        if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+        return many;
+      }
+
+      document.getElementById("resetStats").addEventListener("click", () => {
+        if (!confirm("Сбросить статистику и достижения?")) return;
+        Stats.reset();
+        render();
+      });
+
+      render();
+      // возврат на вкладку (в том числе кнопкой «назад» из игры) — перечитываем сохранение
+      window.addEventListener("focus", () => {
+        if (Stats.reload) Stats.reload();
+        render();
+      });
+      // соседняя вкладка с игрой только что закончила партию — перечитываем сохранение и обновляемся
+      window.addEventListener("storage", e => {
+        if (!e || e.key === null || String(e.key).indexOf("neon-") === 0) {
+          if (Stats.reload) Stats.reload();
+          render();
+        }
+      });
+    })();
+  </script>
+
+  <script src="games/records.js"></script>
+  <script>
+    (() => {
+      const R = window.Records;
+      const list = document.getElementById("recordsList");
+      if (!R || !list) return;
+      const resetBtn = document.getElementById("resetRecords");
+
+      function render() {
+        const cur = R.level();
+        list.innerHTML = "";
+        let any = false;
+        for (const g of R.list) {
+          const vals = R.all(g.id);
+          const li = document.createElement("li");
+          let cells = "";
+          for (const lv of R.levels) {
+            const v = vals[lv];
+            if (v) any = true;
+            cells +=
+              '<span class="lvl' + (v ? "" : " empty") + (lv === cur ? " cur" : "") + '" title="' +
+              (lv === cur ? "Сейчас выбрана сложность «" + R.names[lv] + "»" : "Сложность «" + R.names[lv] + "»") +
+              '"><i>' + R.short[lv] + '</i><b>' + (v ? v + g.unit : "—") + "</b></span>";
+          }
+          li.innerHTML =
+            '<span class="ico">' + g.icon + '</span>' +
+            '<span class="name">' + g.name + '</span>' +
+            '<span class="vals">' + cells + "</span>";
+          list.appendChild(li);
+        }
+        if (resetBtn) resetBtn.style.visibility = any ? "visible" : "hidden";
+      }
+
+      if (resetBtn) resetBtn.addEventListener("click", () => {
+        if (!confirm("Сбросить все рекорды во всех сложностях?")) return;
+        for (const g of R.list) {
+          for (const lv of R.levels) {
+            try { localStorage.removeItem(R.key(g.id, lv)); } catch (e) {}
+          }
+          try { localStorage.removeItem(R.legacyKey(g.id)); } catch (e) {}
+        }
+        render();
+      });
+
+      for (const g of R.list) R.migrate(g.id);
+      render();
+      window.addEventListener("focus", render);
+      if (window.Settings && window.Settings.onChange) window.Settings.onChange(render);
+      // рекорды пишет соседняя вкладка с игрой — подхватываем сразу
+      window.addEventListener("storage", e => {
+        if (!e || e.key === null || String(e.key).indexOf("neon-") === 0) render();
+      });
+    })();
+  </script>
+
+  <script src="games/tutorial.js"></script>
+  <script>
+    (() => {
+      const T = window.Tutorial;
+      const btn = document.getElementById("resetTutorial");
+      const info = document.getElementById("tutorialInfo");
+      if (!T || !btn || !info) return;
+      let done = false;
+
+      function render() {
+        const ids = T.ids || [];
+        const seen = ids.filter(id => T.seen(id)).length;
+        if (done) {
+          info.textContent = "Готово: обучение снова покажется при следующем запуске каждой игры.";
+        } else if (seen) {
+          info.textContent = "Уже показано в " + seen + " из " + ids.length +
+            " игр. Кнопка «показать заново» включит окно с анимацией ещё раз при следующем запуске каждой игры.";
+        } else {
+          info.textContent = "Пока не показывалось: при первом запуске каждой игры появится окно с анимацией и подсказкой по управлению.";
+        }
+        btn.style.visibility = seen ? "visible" : "hidden";
+        btn.disabled = done;
+      }
+
+      btn.addEventListener("click", () => {
+        T.reset();
+        done = true;
+        render();
+      });
+
+      window.addEventListener("focus", () => {
+        if (done) done = false;
+        render();
+      });
+      // обучение закрыли в соседней вкладке с игрой — подхватываем сразу
+      window.addEventListener("storage", e => {
+        if (!e || e.key === null || String(e.key).indexOf("neon-tutorial-") === 0) {
+          done = false;
+          render();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

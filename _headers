@@ -1,0 +1,6 @@
+# Для Cloudflare Pages и Netlify (файл читают при деплое; на GitHub Pages просто не используется)
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.json
+  Cache-Control: no-cache

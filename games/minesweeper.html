@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Сапёр · Neon</title>
+<style>
+  :root{
+    --bg:#0a0810;--accent:#38f0c8;--accent2:#5b9cff;--danger:#ff4d7d;
+    --text:#e8f1ff;--dim:#6d7d99;
+    --closed:#1b2540;--open:#0e1526;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;min-height:100%;padding:16px;
+    background:
+      radial-gradient(1100px 700px at 15% -10%, #3a1a24 0%, transparent 60%),
+      radial-gradient(900px 600px at 100% 110%, #382a12 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:12px;user-select:none;overflow-x:hidden;
+  }
+  header{width:100%;max-width:520px;display:flex;align-items:baseline;gap:10px}
+  h1{
+    margin:0;font-size:clamp(18px,4.5vw,24px);letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+    background:linear-gradient(90deg,var(--accent),#ffc23d);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  header .tag{font-size:11px;color:var(--dim);letter-spacing:.18em;text-transform:uppercase}
+  .back{
+    margin-left:auto;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);
+    text-decoration:none;padding:5px 9px;border-radius:8px;border:1px solid rgba(255,194,61,.18);transition:.15s;
+  }
+  .back:hover{color:#ffe9c7;background:rgba(255,194,61,.1)}
+  .home{display:flex;flex:0 0 auto;text-decoration:none}
+  .home img{width:24px;height:24px;border-radius:7px;display:block;box-shadow:0 0 0 1px rgba(255,194,61,.28)}
+  .home:hover img{box-shadow:0 0 0 1px rgba(255,194,61,.7),0 0 14px rgba(255,194,61,.45)}
+
+  .hud{width:100%;max-width:520px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .card{
+    background:linear-gradient(180deg,rgba(56,32,42,.92),rgba(22,14,22,.94));
+    border:1px solid rgba(255,194,61,.18);border-radius:12px;padding:7px 10px;
+    display:flex;flex-direction:column;gap:1px;
+  }
+  .card .k{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .card .v{font-size:clamp(14px,3.6vw,18px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+  .card.flags .v{color:#ffc23d}
+  .card.best .v{color:#edc22e}
+
+  .stage{position:relative;width:100%;max-width:520px}
+  #grid{
+    display:grid;gap:min(1vw,4px);grid-template-columns:repeat(var(--n,9),1fr);
+    padding:min(2vw,10px);border-radius:16px;
+    background:linear-gradient(180deg,#1a1220,#140e19);
+    border:1px solid rgba(255,194,61,.22);
+    box-shadow:0 24px 60px -24px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .cell{
+    aspect-ratio:1/1;width:100%;padding:0;border:0;cursor:pointer;
+    display:grid;place-items:center;border-radius:min(1.2vw,6px);
+    background:linear-gradient(180deg,#22304f,#1a2440);
+    color:#dfe9ff;font:700 clamp(10px,2.6vw,18px)/1 "Segoe UI",Arial,sans-serif;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(0,0,0,.35);
+    transition:background .1s, transform .08s, color .1s;
+  }
+  .cell:hover{background:linear-gradient(180deg,#2b3d63,#212e50)}
+  .cell:active{transform:scale(.94)}
+  .cell.open{
+    background:var(--open);box-shadow:inset 0 0 0 1px rgba(255,194,61,.12);cursor:default;
+  }
+  .cell.flag{color:#edc22e;background:linear-gradient(180deg,#2a3350,#1d2540)}
+  .cell.mine{color:#8fa4c8;background:#0a1220}
+  .cell.boom{color:#fff;background:radial-gradient(circle,#ff4d7d,#8c1030);box-shadow:0 0 14px rgba(255,77,125,.7)}
+  .cell.n1{color:#5b9cff}.cell.n2{color:#4ade80}.cell.n3{color:#ff4d7d}
+  .cell.n4{color:#b06bff}.cell.n5{color:#f59563}.cell.n6{color:#38f0c8}
+  .cell.n7{color:#edc22e}.cell.n8{color:#ff9ecb}
+  .cell.hinted{animation:hintPulse 1.6s ease}
+  @keyframes hintPulse{
+    0%{box-shadow:0 0 0 0 rgba(237,194,46,.9), inset 0 0 0 2px #edc22e}
+    70%{box-shadow:0 0 22px 8px rgba(237,194,46,.35), inset 0 0 0 2px #edc22e}
+    100%{box-shadow:inset 0 0 0 1px rgba(255,194,61,.12)}
+  }
+  /* соседи, которые откроются по клику на цифру */
+  .cell.willOpen{box-shadow:inset 0 0 0 2px rgba(56,240,200,.65), 0 0 10px rgba(56,240,200,.28)}
+  /* флажков не столько, сколько нужно */
+  .cell.nope{animation:nopePulse .4s ease}
+  @keyframes nopePulse{
+    0%,100%{background:#0e1526}
+    50%{background:radial-gradient(circle,#ff4d7d,#6d1024);color:#fff}
+  }
+
+  .overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;text-align:center;padding:20px;border-radius:16px;
+    background:rgba(6,9,17,.86);backdrop-filter:blur(6px);
+    transition:opacity .2s ease, visibility .2s;
+  }
+  .overlay.hide{opacity:0;visibility:hidden}
+  .overlay h2{margin:0;font-size:clamp(17px,4.5vw,23px);letter-spacing:.04em}
+  .overlay p{margin:0;color:var(--dim);font-size:12.5px;line-height:1.55;max-width:280px}
+  .big{font-size:clamp(26px,8vw,38px);font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+  .btn{
+    margin-top:4px;border:0;cursor:pointer;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    font-size:12px;color:#04120e;background:linear-gradient(135deg,var(--accent),#7affd9);
+    padding:12px 24px;border-radius:11px;box-shadow:0 10px 26px -10px rgba(56,240,200,.9);
+    transition:transform .12s ease, filter .12s;
+  }
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:scale(.96)}
+
+  footer{display:flex;gap:8px;width:100%;max-width:520px}
+  .ghost{
+    flex:1;background:rgba(255,194,61,.08);border:1px solid rgba(255,194,61,.22);color:#ffe9c7;
+    border-radius:12px;padding:10px;font-size:11.5px;font-weight:600;letter-spacing:.08em;
+    text-transform:uppercase;cursor:pointer;transition:.15s;
+  }
+  .ghost:hover{background:rgba(255,194,61,.16)}
+  .ghost[aria-pressed="true"]{
+    background:linear-gradient(135deg,rgba(237,194,46,.28),rgba(245,149,99,.2));
+    border-color:rgba(237,194,46,.55);color:#ffe9a8;
+  }
+  .hint{color:var(--dim);font-size:11px;text-align:center;max-width:460px;line-height:1.7}
+  .hint b{color:#edc22e;font-weight:600}
+  kbd{
+    font:inherit;font-size:10.5px;background:rgba(255,194,61,.13);border:1px solid rgba(255,194,61,.28);
+    border-bottom-width:2px;color:#ffe9c7;border-radius:5px;padding:2px 6px;
+  }
+</style>
+</head>
+<body data-game="mines">
+  <header>
+    <a class="home" href="../index.html" title="Neon Arcade — на главную"><img src="../icon-192.png" alt="Neon Arcade"></a><h1>Сапёр</h1>
+    <span class="tag">neon edition</span>
+    <a class="back" href="../hub.html">← все игры</a>
+  </header>
+
+  <div class="hud">
+    <div class="card"><span class="k">Мин</span><span class="v" id="minesLeft">10</span></div>
+    <div class="card flags"><span class="k">Флагов</span><span class="v" id="flags">0</span></div>
+    <div class="card"><span class="k">Время</span><span class="v" id="time">0</span></div>
+    <div class="card best"><span class="k">Рекорд</span><span class="v" id="best">—</span></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div id="grid"></div>
+    <div class="overlay hide" id="ov">
+      <h2 id="ovTitle">Поле разминировано</h2>
+      <p id="ovText">Все мины найдены.</p>
+      <div class="big" id="ovScore" style="display:none">0</div>
+      <button class="btn" id="ovBtn">Ещё раз</button>
+    </div>
+  </div>
+
+  <footer>
+    <button class="ghost" id="flagBtn" aria-pressed="false">⚑ флажки: выкл</button>
+    <button class="ghost" id="hintBtn">💡 подсказка</button>
+    <button class="ghost" id="restartBtn">Заново</button>
+  </footer>
+
+  <div class="hint">
+    Цифра = сколько мин среди 8 соседних клеток. Пустые клетки открываются сами.<br>
+    Левый клик — открыть · правый клик или долгое нажатие — флаг · первый клик всегда безопасен.<br>
+    <b>Раскрытие вокруг цифры:</b> если вокруг неё уже столько флажков, сколько показывает цифра,
+    щёлкни по самой цифре (или двойной клик / средняя кнопка) — остальные соседи откроются разом.<br>
+    Не знаешь, куда идти, — жми <b>💡 подсказка</b>: откроет безопасную клетку, но добавит +5 секунд.<br>
+    Подробный разбор с примерами — в <a href="../guide.html#mines" style="color:#7affd9">справочнике</a>.
+  </div>
+
+  <script src="stats.js"></script>
+  <script src="gamepad.js"></script>
+  <script src="pwa.js"></script>
+  <script src="settings.js"></script>
+  <script src="sfx.js"></script>
+  <script src="minesweeper.js"></script>
+<script src="demos.js"></script>
+<script src="tutorial.js"></script>
+</body>
+</html>

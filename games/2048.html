@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2048 · Neon</title>
+<style>
+  :root{
+    --bg:#0a0810;
+    --accent:#38f0c8;
+    --accent2:#5b9cff;
+    --gold:#edc22e;
+    --text:#e8f1ff;
+    --dim:#6d7d99;
+    --board:#141b2e;
+    --cell:rgba(255,255,255,.045);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;min-height:100%;
+    background:
+      radial-gradient(1100px 700px at 15% -10%, #3a1a24 0%, transparent 60%),
+      radial-gradient(900px 600px at 100% 110%, #382a12 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:16px;overflow:hidden;user-select:none;
+  }
+  header{width:100%;max-width:520px;display:flex;align-items:baseline;gap:10px}
+  .back{
+    margin-left:auto;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--dim);text-decoration:none;padding:5px 9px;border-radius:8px;
+    border:1px solid rgba(255,194,61,.18);transition:.15s;
+  }
+  .back:hover{color:#ffe9c7;background:rgba(255,194,61,.1)}
+  .home{display:flex;flex:0 0 auto;text-decoration:none}
+  .home img{width:24px;height:24px;border-radius:7px;display:block;box-shadow:0 0 0 1px rgba(255,194,61,.28)}
+  .home:hover img{box-shadow:0 0 0 1px rgba(255,194,61,.7),0 0 14px rgba(255,194,61,.45)}
+  h1{
+    font-size:clamp(18px,4.5vw,24px);margin:0;letter-spacing:.14em;font-weight:700;
+    text-transform:uppercase;
+    background:linear-gradient(90deg,var(--gold),var(--accent));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  header .tag{font-size:11px;color:var(--dim);letter-spacing:.18em;text-transform:uppercase}
+
+  .hud{width:100%;max-width:520px;display:flex;gap:10px}
+  .card{
+    flex:1;background:linear-gradient(180deg,rgba(56,32,42,.92),rgba(22,14,22,.94));
+    border:1px solid rgba(255,194,61,.18);border-radius:14px;padding:9px 12px;
+    display:flex;flex-direction:column;gap:2px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .card .k{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  .card .v{font-size:clamp(17px,4vw,21px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--gold)}
+  .card.best .v{color:#ffc23d}
+
+  .stage{
+    position:relative;width:100%;max-width:520px;aspect-ratio:1/1;border-radius:18px;
+    overflow:hidden;background:var(--board);
+    border:1px solid rgba(255,194,61,.22);
+    box-shadow:0 24px 60px -20px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.04);
+    touch-action:none;
+  }
+  canvas{display:block;width:100%;height:100%}
+
+  .overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:12px;text-align:center;padding:24px;
+    background:rgba(6,9,17,.82);backdrop-filter:blur(6px);
+    transition:opacity .22s ease, visibility .22s;
+  }
+  .overlay.hide{opacity:0;visibility:hidden}
+  .overlay h2{margin:0;font-size:clamp(19px,5vw,26px);letter-spacing:.06em}
+  .overlay p{margin:0;color:var(--dim);font-size:13.5px;line-height:1.55;max-width:310px}
+  .big{font-size:clamp(30px,9vw,44px);font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
+  .btn{
+    margin-top:6px;border:0;cursor:pointer;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    font-size:12.5px;color:#0d1206;background:linear-gradient(135deg,var(--gold),#ffe680);
+    padding:13px 26px;border-radius:12px;box-shadow:0 10px 26px -10px rgba(237,194,46,.85);
+    transition:transform .12s ease, filter .12s;
+  }
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:scale(.96)}
+  .keys{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+  kbd{
+    font:inherit;font-size:11px;background:rgba(255,194,61,.13);border:1px solid rgba(255,194,61,.28);
+    border-bottom-width:2px;color:#ffe9c7;border-radius:6px;padding:3px 7px;
+  }
+
+  footer{display:flex;gap:8px;width:100%;max-width:520px}
+  .ghost{
+    flex:1;background:rgba(255,194,61,.08);border:1px solid rgba(255,194,61,.22);color:#ffe9c7;
+    border-radius:12px;padding:11px;font-size:12px;font-weight:600;letter-spacing:.1em;
+    text-transform:uppercase;cursor:pointer;transition:.15s;
+  }
+  .ghost:hover{background:rgba(255,194,61,.16)}
+  .ghost:active{transform:scale(.97)}
+  .ghost[disabled]{opacity:.4;cursor:default}
+
+  .dpad{
+    display:grid;gap:6px;width:100%;max-width:520px;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-areas:". up ." "left down right";
+  }
+  .dpad button{
+    background:rgba(255,194,61,.1);border:1px solid rgba(255,194,61,.24);
+    color:#cfdcf2;border-radius:12px;padding:12px 0;font-size:16px;font-weight:700;
+    cursor:pointer;transition:.12s;
+  }
+  .dpad button:active{transform:scale(.95);background:rgba(255,194,61,.22)}
+  .dpad [data-key="ArrowUp"]{grid-area:up}
+  .dpad [data-key="ArrowLeft"]{grid-area:left}
+  .dpad [data-key="ArrowDown"]{grid-area:down}
+  .dpad [data-key="ArrowRight"]{grid-area:right}
+  @media (hover:hover) and (pointer:fine){ .dpad{display:none} }
+</style>
+</head>
+<body data-game="g2048">
+  <header>
+    <a class="home" href="../index.html" title="Neon Arcade — на главную"><img src="../icon-192.png" alt="Neon Arcade"></a><h1>2048</h1>
+    <span class="tag">neon edition</span>
+    <a class="back" href="../hub.html">← все игры</a>
+  </header>
+
+  <div class="hud">
+    <div class="card"><span class="k">Счёт</span><span class="v" id="score">0</span></div>
+    <div class="card"><span class="k">Ходы</span><span class="v" id="moves">0</span></div>
+    <div class="card best"><span class="k">Рекорд</span><span class="v" id="best">0</span></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="overlay" id="ov">
+      <h2 id="ovTitle">Собери 2048</h2>
+      <p id="ovText">Сдвигай плитки стрелками: одинаковые числа сливаются и удваиваются. Цель — плитка 2048.</p>
+      <div class="big" id="ovScore" style="display:none">0</div>
+      <button class="btn" id="ovBtn">Играть</button>
+      <div class="keys">
+        <kbd>← ↑ ↓ →</kbd><kbd>W A S D</kbd><kbd>Z — отмена</kbd>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <button class="ghost" id="undoBtn" disabled>Отменить</button>
+    <button class="ghost" id="restartBtn">Заново</button>
+  </footer>
+
+  <div class="dpad">
+    <button type="button" data-key="ArrowUp">↑</button>
+    <button type="button" data-key="ArrowLeft">←</button>
+    <button type="button" data-key="ArrowDown">↓</button>
+    <button type="button" data-key="ArrowRight">→</button>
+  </div>
+
+  <script src="stats.js"></script>
+  <script src="gamepad.js"></script>
+  <script src="pwa.js"></script>
+  <script src="settings.js"></script>
+  <script src="records.js"></script>
+  <script src="sfx.js"></script>
+  <script src="2048.js"></script>
+  <script>
+    // крестовина переиспользует штатные клавиатурные обработчики игры
+    document.querySelectorAll("[data-key]").forEach(b => {
+      b.addEventListener("click", () => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: b.dataset.key, bubbles: true }));
+      });
+    });
+  </script>
+<script src="demos.js"></script>
+<script src="tutorial.js"></script>
+</body>
+</html>
